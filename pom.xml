@@ -58,8 +58,8 @@
         <!-- Local in-process ONNX embeddings (paraphrase-multilingual-MiniLM-L12-v2, 384-dim;
              scripts/fetch-models.sh fetches it). Anthropic has no embeddings API, so we embed
              locally. OnnxEmbeddingModel replaces Spring AI's transformers module, which pulls in
-             PyTorch for the mean pooling alone. Same versions as spring-ai-transformers 2.0.1, so
-             the vectors match the committed retrieval baseline. -->
+             PyTorch for the mean pooling alone. A version bump that moves the vectors fails CI's
+             eval-retrieval gate against the committed baseline. -->
         <dependency>
             <groupId>com.microsoft.onnxruntime</groupId>
             <artifactId>onnxruntime</artifactId>
