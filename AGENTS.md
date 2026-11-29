@@ -1,6 +1,6 @@
 # Working on radar-rag
 
-A Java 25 / Spring Boot 4.1 / Spring AI 2.0 service over a Notion archive, plus a typed Python eval
+A Java 25 / Spring Boot 4.2 / Spring AI 2.1 service over a Notion archive, plus a typed Python eval
 harness in `evals/` that tests it as a black box over HTTP. `README.md` covers what it does;
 `docs/stack-plan.md` holds the decisions and the milestones, each with a status line. This file covers
 what will waste your time if you assume it.
