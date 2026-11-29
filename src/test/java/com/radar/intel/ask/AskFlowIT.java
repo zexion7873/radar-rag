@@ -424,11 +424,11 @@ class AskFlowIT {
             return;
         }
         String expected = Files.exists(file) ? Files.readString(file) : null;
-        assertThat(expected == null ? null : expected.stripTrailing())
+        assertThat(actual.stripTrailing())
                 .as("%s differs from the recorded contract in %s. If the change is intended, run the IT with "
                         + "-Dcontract.write, commit the file and copy it to github-radar-ui/lib/__fixtures__/contract/."
                         + " The body as served:%n%s", name, file, actual)
-                .isEqualTo(actual.stripTrailing());
+                .isEqualTo(expected == null ? null : expected.stripTrailing());
     }
 
     /** The streamed response as served. */
