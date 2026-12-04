@@ -1,9 +1,9 @@
 """LLM eval: run the golden set through /ask, check each answer in code, score it with a judge.
 
 The gate fails on any /ask error, empty answer, repo named outside the retrieved rows or citation
-outside them, judge call that raised, and when a metric's mean falls below FLOOR. Judge scores are
-noisy, so the floor is a coarse tripwire; the run-to-run noise band recorded in docs/stack-plan.md
-is what later changes are judged against.
+outside them, judge call that raised or scored outside 0-1, and when a metric's mean falls below
+FLOOR. Judge scores are noisy, so the floor is a coarse tripwire; the run-to-run noise band recorded
+in docs/stack-plan.md is what later changes are judged against.
 """
 
 import argparse
@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from radar_evals import golden
 from radar_evals.client import RadarClient
@@ -146,7 +146,9 @@ def generator_cost(resp: AskResponse) -> float:
 
 
 class MetricResult(BaseModel):
-    score: float
+    # GEval divides the judge's raw score by 10 and checks no range: without the bound, a judge that
+    # wrote 90 would enter the mean as 9.0.
+    score: float = Field(ge=0, le=1)
     reason: str | None
     cost: float
 
