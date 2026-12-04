@@ -93,6 +93,10 @@ text was a run of 20+ characters copied from a retrieved row, now 20.5%, at abou
 Faithfulness 0.998, AnswerRelevancy 0.922, Attribution 0.917, Abstention 0.870, citation
 precision 0.369, 19.0% of answer text copied; the run cost $4.41.
 
+**After Spring Boot 4.2 and Spring AI 2.1** (CI run 47402846308, 2026-12-04, on `main`):
+Faithfulness 0.992, AnswerRelevancy 0.933, Attribution 0.924, Abstention 0.850, citation
+precision 0.362, 20.6% of answer text copied; the run cost $4.37.
+
 ## Limits of these numbers
 
 - **Broad questions still miss some posts.** Keyword ranking lifted golden_v2's answerable hit@5 to
@@ -103,3 +107,10 @@ precision 0.369, 19.0% of answer text copied; the run cost $4.41.
   questions (the English twins are literal translations) and confirmed every label from candidate
   lists. The retrieval gates catch any flipped hit, but the LLM metrics move by up to ~0.03 between
   identical runs, so only a drop beyond that reads as a regression.
+- **A judged 0 is not always a verdict.** The Attribution judge sometimes returns 0 beside a reason
+  naming no fault its criteria penalise: 3 of 252 judged answers over six runs, each costing the mean
+  0.02. All three fell in two runs on a harness lock with deepeval 4.3.6 and anthropic 2.15
+  (Attribution 0.876 and 0.871, against 0.924 on deepeval 4.3.5 and anthropic 2.13 within the same
+  hour and on the same service code; CI run 47398300436, attempts 2 and 3, and CI run 47402846308).
+  Neither package's diff touches the code that builds the judge's request, so whether the bump or
+  chance put them there is open. Read the per-item scores before reading a drop as a regression.
