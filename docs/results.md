@@ -107,9 +107,10 @@ precision 0.362, 20.6% of answer text copied; the run cost $4.37.
   questions (the English twins are literal translations) and confirmed every label from candidate
   lists. The retrieval gates catch any flipped hit, but the LLM metrics move by up to ~0.03 between
   identical runs, so only a drop beyond that reads as a regression.
-- **The judge's dependencies are part of the measurement.** With deepeval 4.3.6 and anthropic 2.15 in
-  the harness lock, two runs on unchanged service code scored Attribution 0.876 and 0.871, against
-  0.924 on deepeval 4.3.5 and anthropic 2.13 within the same hour (CI run 47398300436, attempts 2 and
-  3, and CI run 47402846308). Four answers scored below 0.5, three of them 0 beside a reason naming
-  no fault the criteria penalise; four runs on the earlier locks, 168 judged answers, never scored
-  one below 0.7. One such 0 moves the mean by 0.02. The other three means stayed within 0.03.
+- **A judged 0 is not always a verdict.** The Attribution judge sometimes returns 0 beside a reason
+  naming no fault its criteria penalise: 3 of 252 judged answers over six runs, each costing the mean
+  0.02. All three fell in two runs on a harness lock with deepeval 4.3.6 and anthropic 2.15
+  (Attribution 0.876 and 0.871, against 0.924 on deepeval 4.3.5 and anthropic 2.13 within the same
+  hour and on the same service code; CI run 47398300436, attempts 2 and 3, and CI run 47402846308).
+  Neither package's diff touches the code that builds the judge's request, so whether the bump or
+  chance put them there is open. Read the per-item scores before reading a drop as a regression.

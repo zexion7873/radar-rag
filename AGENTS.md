@@ -86,8 +86,8 @@ comment, the commit body or the stack plan.
   limits, a required `SYNC_SECRET`. Turning it on in CI throttles the harness's 62 queries from one
   address and moves the LLM gate off the effort it was measured at.
 - **The required checks never call the judge.** A bump of the judge's path in `evals/uv.lock`
-  (deepeval, anthropic) goes green without the LLM gate having run, and one moved Attribution by 0.05
-  (`docs/results.md`, "Limits of these numbers"). Ask the owner for `eval:llm` before merging one.
+  (deepeval, anthropic) goes green without the LLM gate having run. Ask the owner for `eval:llm`
+  before merging one, and read the per-item scores (`docs/results.md`, "Limits of these numbers").
 - **Document ids are Notion page ids, and the page links on them.** A source links to github-radar-ui's
   `/trending/<page id>` or `/blog/<page id>`; re-keying documents breaks those links. github-radar-ui
   keeps both routes and messages this repo before changing them.
