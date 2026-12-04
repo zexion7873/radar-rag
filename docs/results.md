@@ -97,6 +97,16 @@ precision 0.369, 19.0% of answer text copied; the run cost $4.41.
 Faithfulness 0.992, AnswerRelevancy 0.933, Attribution 0.924, Abstention 0.850, citation
 precision 0.362, 20.6% of answer text copied; the run cost $4.37.
 
+**With the judge shown each row as the model is** (CI run 47417169902, 2026-12-04;
+[M21](stack-plan.md)): Faithfulness 0.996, AnswerRelevancy 0.926, Attribution 0.957, Abstention 0.905,
+citation precision 0.363, 20.2% of answer text copied; the run cost $4.44. `/ask` is the service of the
+run above. The judge's retrieval context is now each row as `/ask` hands it to the model (the title
+with its week, a trending row's category and chart run, then the text) where it had been the text
+alone. On the text alone the Attribution judge called a chart run, week or category unsupported in 24
+of 42 answers, in each of two runs on `main` that day (47402846308 and 47411436411, Attribution 0.924
+and 0.910); here in none, with 24 answers at 1.0 and 18 at 0.9. No Abstention item is below 0.8, where
+those two runs went down to 0.5 and 0.6.
+
 ## Limits of these numbers
 
 - **Broad questions still miss some posts.** Keyword ranking lifted golden_v2's answerable hit@5 to
@@ -114,3 +124,8 @@ precision 0.362, 20.6% of answer text copied; the run cost $4.37.
   hour and on the same service code; CI run 47398300436, attempts 2 and 3, and CI run 47402846308).
   Neither package's diff touches the code that builds the judge's request, so whether the bump or
   chance put them there is open. Read the per-item scores before reading a drop as a regression.
+- **Three judged means do not compare across CI run 47417169902.** Before it, Faithfulness,
+  Attribution and Abstention were judged on each row's text alone; from it on, the judge reads each row
+  as `/ask` hands it to the model ([M21](stack-plan.md)). AnswerRelevancy is judged on the question and
+  the answer alone, so it compares across. The agreement with the human grade was measured on the text
+  alone.
