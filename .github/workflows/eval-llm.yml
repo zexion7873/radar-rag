@@ -10,8 +10,10 @@ on:
 permissions:
   contents: read
 
+# Keyed by label: any label added to the PR starts a run here, and one sharing the paid run's group
+# cancels it before the job's `if` skips it.
 concurrency:
-  group: eval-llm-${{ github.ref }}
+  group: eval-llm-${{ github.ref }}-${{ github.event.label.name }}
   cancel-in-progress: true
 
 jobs:
