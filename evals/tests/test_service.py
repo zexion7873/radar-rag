@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from radar_evals import llm
 from radar_evals.client import RadarClient
 from radar_evals.models import NotionFixture, SyncResponse
 from radar_evals.notion_stub import NotionStub
@@ -50,6 +51,16 @@ def test_search_returns_k_distinct_rows_from_the_fixtures(
     assert len({h.id for h in hits}) == 5
     known = set().union(*(f.keys() for f in fixture_data))
     assert all(h.key in known for h in hits)
+
+
+def test_search_carries_the_chart_run_the_judge_is_shown(
+    synced: tuple[RadarClient, SyncResponse], fixture_data: list[NotionFixture]
+) -> None:
+    hit = synced[0].search("coding agent", 5, source="trending")[0]
+    known = set().union(*(f.keys() for f in fixture_data))
+    weeks = sorted(week for url, week in known if url == hit.metadata.url)
+    chart_run = f"Charted in {len(weeks)} week(s): first {weeks[0]}, last {weeks[-1]}."
+    assert llm.as_handed(hit).splitlines()[1].endswith(chart_run)
 
 
 def test_a_source_filter_returns_that_source_only(

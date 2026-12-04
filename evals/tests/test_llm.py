@@ -7,7 +7,7 @@ import pytest
 
 from radar_evals import golden, llm
 from radar_evals.client import RadarClient
-from radar_evals.models import AskResponse, FrozenPage, NotionFixture
+from radar_evals.models import AskResponse, FrozenPage, NotionFixture, SearchHit
 
 REPOS = [
     "microsoft/markitdown",
@@ -220,7 +220,16 @@ def _service(asks: dict[str, httpx.Response], search_ids: dict[str, list[str]]) 
         if request.url.path == "/ask":
             return asks[q]
         hits = [
-            {"id": i, "text": f"row {i}", "metadata": {"source": "trending"}, "score": 0.5}
+            {
+                "id": i,
+                "text": f"row {i}",
+                "metadata": {
+                    "source": "trending",
+                    "repo": i.removeprefix("id-"),
+                    "week": "2026-06-18",
+                },
+                "score": 0.5,
+            }
             for i in search_ids[q]
         ]
         return httpx.Response(200, json=hits)
@@ -248,7 +257,42 @@ def test_ask_items_records_http_errors_and_keeps_the_rows_ask_read() -> None:
         ("n2", "HTTP 502", None),
     ]
     assert results[0].generator_cost == pytest.approx(0.014)
-    assert contexts == {"n1": ["row id-openai/codex"]}
+    assert contexts == {"n1": ["openai/codex 2026-06-18\nrow id-openai/codex"]}
+
+
+def _hit(**metadata: Any) -> SearchHit:
+    return SearchHit.model_validate({"id": "p", "text": "t", "metadata": metadata, "score": 0.5})
+
+
+# AskControllerTest pins the same strings on the model's side; the two change together.
+def test_the_judge_reads_a_row_as_ask_hands_it_to_the_model() -> None:
+    categorised = _hit(
+        source="trending",
+        repo="o/repo",
+        week="2026-09-21",
+        category="apps",
+        weeks_on_chart=1,
+        first_week="2026-09-21",
+        last_week="2026-09-21",
+    )
+    assert llm.as_handed(categorised) == (
+        "o/repo 2026-09-21\n"
+        "Category: apps. Charted in 1 week(s): first 2026-09-21, last 2026-09-21.\n"
+        "t"
+    )
+    uncategorised = _hit(
+        source="trending",
+        repo="o/repo",
+        week="2026-06-18",
+        weeks_on_chart=3,
+        first_week="2026-06-18",
+        last_week="2026-07-06",
+    )
+    assert llm.as_handed(uncategorised) == (
+        "o/repo 2026-06-18\nCharted in 3 week(s): first 2026-06-18, last 2026-07-06.\nt"
+    )
+    post = _hit(source="blog", title="A post", week="2026-09-30", category="Engineering")
+    assert llm.as_handed(post) == "A post 2026-09-30\nt"
 
 
 def test_ask_items_flags_citations_outside_the_retrieved_rows() -> None:

@@ -107,6 +107,11 @@ comment, the commit body or the stack plan.
 - **`/ask`'s system prompt names the archive's scope.** The trending rows are whatever ai-assistant's
   `github-trending` skill's Scope admits (AI/agent plus four capped adjacent fields); when that
   Scope changes, the prompt changes with it, or the model misdescribes the rows it is handed.
+- **The LLM judge sees only what `llm.as_handed` gives it.** That is each row as `/ask` hands it to
+  the model: `AskController.citationDocument`'s title, category and chart run, then the text, rebuilt
+  from `/search` metadata. A fact given to the model anywhere else (a new line of context, the system
+  prompt) is unsupported to the judge: on row text alone it deducted for a correct chart run, week or
+  category in 24 of 42 answerable items (CI run 47402846308).
 - **Langfuse orgs created on or after 2026-09-16 have no legacy read API.** Read traces through
   `GET /api/public/v2/observations` with explicit `fields`.
 - **Docs move with the code.** A milestone's status line in `docs/stack-plan.md`, the README,
