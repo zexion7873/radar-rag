@@ -11,14 +11,19 @@ type RowKey = tuple[str, str]
 
 
 class HitMetadata(BaseModel):
-    """Per-row metadata; extra keys (category, stars_per_week, ...) pass through."""
+    """Per-row metadata; extra keys (language, stars_per_week, ...) pass through."""
 
     model_config = ConfigDict(extra="allow", frozen=True)
 
     source: str
     repo: str | None = None
+    title: str | None = None
     url: str | None = None
     week: str | None = None
+    category: str | None = None
+    weeks_on_chart: int | None = None
+    first_week: str | None = None
+    last_week: str | None = None
 
 
 class SearchHit(BaseModel):

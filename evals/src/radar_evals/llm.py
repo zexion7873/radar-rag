@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from radar_evals import golden
 from radar_evals.client import RadarClient
-from radar_evals.models import AskResponse, NotionFixture, RowKey
+from radar_evals.models import AskResponse, NotionFixture, RowKey, SearchHit
 from radar_evals.notion_stub import NotionStub
 from radar_evals.retrieval import (
     TOP_K,
@@ -191,14 +191,28 @@ class RunResult(BaseModel):
     langfuse_run_url: str | None = None
 
 
+def as_handed(hit: SearchHit) -> str:
+    """The row as /ask hands it to the model (AskController.citationDocument); the judge scores
+    a week, category or chart run the answer states as unsupported when it is not shown here."""
+    md = hit.metadata
+    lines = [f"{md.repo or md.title} {md.week}"]
+    if md.weeks_on_chart is not None:
+        category = f"Category: {md.category}. " if md.category else ""
+        lines.append(
+            f"{category}Charted in {md.weeks_on_chart} week(s): first {md.first_week}, "
+            f"last {md.last_week}."
+        )
+    return "\n".join([*lines, hit.text])
+
+
 def ask_one(
     item: golden.GoldenItem,
     client: RadarClient,
     aliases: dict[str, str],
     headers: dict[str, str] | None = None,
 ) -> tuple[ItemResult, list[str] | None]:
-    """One answer plus its retrieval context; /search with the same q and k=5 returns the rows
-    /ask read (D1), which the judge needs because citations carry no row text."""
+    """One answer plus the rows /ask read, each as the model was handed it; /search with the same
+    q and k=5 returns those rows (D1), and citations carry no row text."""
     base = ItemResult(id=item.id, kind=item.kind, lang=item.lang, q=item.q)
     try:
         resp = client.ask(item.q, headers)
@@ -222,7 +236,7 @@ def ask_one(
             "generator_cost": generator_cost(resp),
         }
     )
-    return result, texts
+    return result, [as_handed(h) for h in hits]
 
 
 def ask_items(
