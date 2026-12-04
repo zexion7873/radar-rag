@@ -118,12 +118,18 @@ those two runs went down to 0.5 and 0.6.
   lists. The retrieval gates catch any flipped hit, but the LLM metrics move by up to ~0.03 between
   identical runs, so only a drop beyond that reads as a regression.
 - **A judged 0 is not always a verdict.** The Attribution judge sometimes returns 0 beside a reason
-  naming no fault its criteria penalise: 3 of 252 judged answers over six runs, each costing the mean
-  0.02. All three fell in two runs on a harness lock with deepeval 4.3.6 and anthropic 2.15
-  (Attribution 0.876 and 0.871, against 0.924 on deepeval 4.3.5 and anthropic 2.13 within the same
-  hour and on the same service code; CI run 47398300436, attempts 2 and 3, and CI run 47402846308).
-  Neither package's diff touches the code that builds the judge's request, so whether the bump or
-  chance put them there is open. Read the per-item scores before reading a drop as a regression.
+  naming no fault its criteria penalise; each such score costs the mean 0.02. All five seen fell in
+  the three runs on a harness lock with deepeval 4.3.6 and anthropic 2.15: 5 of 126 judged answers
+  (CI run 47398300436, attempts 2 and 3, and CI run 47422583475; Attribution 0.876, 0.871 and 0.883).
+  The three complete runs that day on deepeval 4.3.5 and anthropic 2.13 had none in 126 (CI runs
+  47402846308 and 47411436411 on the same harness and service code, and 47417169902 after the judge's
+  context changed), and fourteen October runs on an earlier harness none in 588. The bump changes
+  nothing the harness sends or computes: with the network replaced by a recorder, both locks send
+  byte-identical Attribution and Abstention requests under headers that differ only where the SDK
+  reports its own version, and they score every canned reply alike, so a 0 is the judge writing 0.
+  That leaves the API answering the newer SDK differently, or chance, which puts all five on one
+  side about 3% of the time on that day's runs alone; no unpaid measurement separates the two. Read
+  the per-item scores before reading a drop as a regression.
 - **Three judged means do not compare across CI run 47417169902.** Before it, Faithfulness,
   Attribution and Abstention were judged on each row's text alone; from it on, the judge reads each row
   as `/ask` hands it to the model ([M21](stack-plan.md)). AnswerRelevancy is judged on the question and
