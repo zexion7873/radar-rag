@@ -148,7 +148,7 @@ Changes:
 - Each golden item carries `lang` (zh-TW / en); its script (cjk-only / mixed / latin) is derived from the question text, so it cannot drift from it. At least 10 of the zh-TW answerable items are cjk-only. On MiniLM (PR #4's CI run), mixed-script zh queries containing "agent", "AI" or "LLM" scored R@5 1.00 and pure-CJK ones 0.00, and 188 of the 190 archive descriptions contain Latin letters. Without cjk-only items, M4 has no room to show a difference.
 - Add an `id` field to `SearchHit` and to `/ask`'s `Citation`. Neither exposes the document id today, so id checks would otherwise need direct Postgres access, which breaks D1's black box.
 - The Notion stub must also answer `GET /data_sources/{id}`. `NotionClient` calls it first and silently falls back to `/databases/{id}` inside `catch (Exception ignored)`.
-- Faithfulness needs the row text as retrieval_context, and `Citation` carries none. The harness makes a parallel `/search` call with the same `q` and `topK: 5`, relying on D1's equivalence.
+- Faithfulness needs the rows as retrieval_context, and `Citation` carries no row text. The harness makes a parallel `/search` call with the same `q` and `topK: 5`, relying on D1's equivalence. **Revised in M21: the judge is given each row as `/ask` hands it to the model, not its text alone.**
 - Add `uv` for `evals/` to `dependabot.yml`.
 - Add `ci.yml` job `eval-retrieval`, with env `NOTION_TOKEN=dummy`, an empty Anthropic key, and `radar.notion.base-url` pointing at the stub.
 - `eval-retrieval` fails when any golden item flips from hit to miss at hit@5 against `baseline.json`, unless the same PR rewrites the baseline. Exact search with a pinned model is deterministic, so a flip is real. Baselines are written on the x86 CI runner.
@@ -469,6 +469,16 @@ Measured on a local jar against the frozen fixtures: all three gated result sets
 Done when:
 - the three gated result sets report no hit→miss flips on CI's runner, with no baseline rewritten.
 - the live `/search` with the reported question returns mattpocock/skills first.
+
+### M21: The judge reads what the model reads (evals, ~half a day)
+**Status: built (2026-12-05); the paid LLM run that measures it has not run.** Found while reading a paid run on `main` (CI run 47402846308, `c59ace3`): the Attribution judge called a chart duration, chart week, post date or category unsupported in 24 of the 42 answerable items (a pattern count over its reasons), all of them scored below 1.0, and those items carry 2.5 of the run's 3.2 lost Attribution points. Read by hand against the fixture, every such claim matches what `/ask` handed the model: each citation document is titled "repo week" (M7), and a trending row's document carries its chart run (M12) and category (M17) as context. The judge had been given the row text alone since M5, so it could not see any of that; in two items (q006, q014-en) it also read a week-specific comment in the retrieved row ("first time on the list", "連兩週霸榜") as contradicting a chart run the answer had right. Attribution was 0.943 and 0.945 before M12 and at most 0.924 in every run recorded since. The answers and the `/ask` prompt were ruled out: no flagged claim was invented or taken from another repository.
+
+Built: `llm.as_handed` renders a `/search` hit as `AskController.citationDocument` builds its document (the title with the week, the category and chart run of a trending row, the text), and that is the judge's retrieval context for all four metrics; `/search` already returned the metadata. `copied_share` still reads the row text. The wording lives in Java and in the harness: `AskControllerTest` and `test_llm.py` pin the same strings, and a live-service test checks that `/search` still carries the chart run. Beat: telling the model not to state chart runs (it deletes correct facts to satisfy a judge that cannot see them), and moving the chart run into the cited text (M12 keeps it out so a cited passage shows only the row's own words).
+
+Measured on a local service against the frozen fixtures: for q011's question the judge's context for NVIDIA/SkillSpector gains "NVIDIA/SkillSpector 2026-06-22" and "Category: tooling. Charted in 2 week(s): first 2026-06-18, last 2026-06-22."; on its text alone the context's only "two weeks" was archify's comment. Not measured: how the judge scores the fuller context. The next paid run moves all four judged means, so its numbers compare with later runs and not with the earlier ones in `docs/results.md`.
+
+Done when:
+- a paid run's Attribution reasons call no chart run, week or category unsupported.
 
 ## 4. Do-not-add list
 
