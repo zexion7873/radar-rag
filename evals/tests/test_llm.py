@@ -214,6 +214,27 @@ def test_a_judge_failure_is_recorded_and_gated_while_the_rest_are_scored() -> No
     assert "**1 failure(s)**" in text
 
 
+async def _measure_ninety(r: llm.ItemResult, name: llm.MetricName) -> llm.MetricResult:
+    # GEval hands back raw / 10: a judge that wrote 90 on its 0-10 scale arrives as 9.0.
+    return llm.MetricResult(score=9.0 if name == "attribution" else 0.8, reason=None, cost=0.01)
+
+
+def test_a_judge_score_outside_zero_to_one_is_a_judge_failure_and_stays_out_of_the_mean() -> None:
+    results = asyncio.run(llm.score_items([_unscored("a")], _measure_ninety))
+    assert sorted(results[0].metrics) == ["answer_relevancy", "faithfulness"]
+    assert "less than or equal to 1" in results[0].judge_errors["attribution"]
+    metric_means = llm.means(results)
+    assert metric_means == {"answer_relevancy": 0.8, "faithfulness": 0.8}
+    [failure] = llm.gate_failures(results, metric_means)
+    assert failure.startswith("a: attribution judge failed: ValidationError")
+
+
+@pytest.mark.parametrize("score", [-0.1, 1.1])
+def test_a_metric_result_refuses_a_score_outside_zero_to_one(score: float) -> None:
+    with pytest.raises(ValueError, match="score"):
+        llm.MetricResult(score=score, reason=None, cost=0.0)
+
+
 def _service(asks: dict[str, httpx.Response], search_ids: dict[str, list[str]]) -> RadarClient:
     def handle(request: httpx.Request) -> httpx.Response:
         q = json.loads(request.content)["q"]
