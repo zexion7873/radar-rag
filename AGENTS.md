@@ -38,6 +38,9 @@ comment, the commit body or the stack plan.
 - **The AOT cache is flag-sensitive.** The training run in the Dockerfile must use the entrypoint's
   `JAVA_FLAGS`; a different `--enable-native-access` drops the cache silently, and cached adapters or
   stubs from another CPU crash with SIGILL, which is why both are off.
+- **Dependabot (docker) offers the build image on a newer JDK.** The `maven` tag carries the JDK, and
+  `pom.xml`, CI's `setup-java` and the runtime image are on 25; on another, `mvn verify` tests one
+  javac's classes and the image ships another's. Decline it and move the tag's Maven part by hand.
 - **Spring AI spans carry content.** The vector-store span records the query text and
   `ChatContentObservationFilter` puts the prompt and answer on the chat span; `PRIVACY.md` says so and
   must change with them. So `deploy.yml` sets no Langfuse keys: adding them back traces every visitor's
