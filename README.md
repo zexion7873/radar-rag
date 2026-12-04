@@ -146,8 +146,8 @@ From the CI runner, on the answerable items; every change's before and after is 
 
 The multilingual embedding was picked by an A/B fixed before any run: it raised zh-TW hit@5 from
 0.238 to 0.762 over the English-only MiniLM. Answer quality (`/ask` on `claude-opus-5-5`, judged by
-`claude-sonnet-5-5` through DeepEval, CI run 40373554229): Faithfulness 0.998, AnswerRelevancy 0.922,
-Attribution 0.917, Abstention 0.870, each gated at 0.7. The judge agrees with a blind human grade on
+`claude-sonnet-5-5` through DeepEval, CI run 47402846308): Faithfulness 0.992, AnswerRelevancy 0.933,
+Attribution 0.924, Abstention 0.850, each gated at 0.7. The judge agrees with a blind human grade on
 11 of 12 items.
 
 ---

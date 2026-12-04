@@ -93,6 +93,10 @@ text was a run of 20+ characters copied from a retrieved row, now 20.5%, at abou
 Faithfulness 0.998, AnswerRelevancy 0.922, Attribution 0.917, Abstention 0.870, citation
 precision 0.369, 19.0% of answer text copied; the run cost $4.41.
 
+**After Spring Boot 4.2 and Spring AI 2.1** (CI run 47402846308, 2026-12-04, on `main`):
+Faithfulness 0.992, AnswerRelevancy 0.933, Attribution 0.924, Abstention 0.850, citation
+precision 0.362, 20.6% of answer text copied; the run cost $4.37.
+
 ## Limits of these numbers
 
 - **Broad questions still miss some posts.** Keyword ranking lifted golden_v2's answerable hit@5 to
@@ -103,3 +107,9 @@ precision 0.369, 19.0% of answer text copied; the run cost $4.41.
   questions (the English twins are literal translations) and confirmed every label from candidate
   lists. The retrieval gates catch any flipped hit, but the LLM metrics move by up to ~0.03 between
   identical runs, so only a drop beyond that reads as a regression.
+- **The judge's dependencies are part of the measurement.** With deepeval 4.3.6 and anthropic 2.15 in
+  the harness lock, two runs on unchanged service code scored Attribution 0.876 and 0.871, against
+  0.924 on deepeval 4.3.5 and anthropic 2.13 within the same hour (CI run 47398300436, attempts 2 and
+  3, and CI run 47402846308). Four answers scored below 0.5, three of them 0 beside a reason naming
+  no fault the criteria penalise; four runs on the earlier locks, 168 judged answers, never scored
+  one below 0.7. One such 0 moves the mean by 0.02. The other three means stayed within 0.03.
