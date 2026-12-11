@@ -3,7 +3,7 @@
 
 # Both stages pin their image by digest: Deploy builds with no cache, so a tag would pull whatever the
 # registry holds that day. Dependabot (docker) moves the digests, as it does the action pins.
-FROM maven:3.10-eclipse-temurin-25@sha256:b4410cb65ff3657c711920266bb61a6aa66604e844a60de1524410bf90c30a3e AS build
+FROM maven:3-eclipse-temurin-27@sha256:6cf6dbf7adbc1b36134edad7a1f0f0b3c1b2426f0ad9d1816e8aced6cee814c8 AS build
 WORKDIR /build
 COPY scripts/fetch-models.sh scripts/
 RUN scripts/fetch-models.sh
