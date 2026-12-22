@@ -18,7 +18,9 @@ WORKDIR /application
 COPY --from=build /build/app ./
 COPY --from=build /build/models models
 # The training run below unpacks the tokenizer's native library here, so runtime writes nothing.
+# ONNX Runtime's official builds send telemetry to Microsoft unless this is set (PRIVACY.md).
 ENV DJL_CACHE_DIR=/application/djl \
+    ORT_DISABLE_TELEMETRY=1 \
     SERVER_ADDRESS=0.0.0.0
 # The training run must use the entrypoint's flags: a different --enable-native-access silently drops
 # the AOT cache (-XX:AOTMode=on turns that into an error).
