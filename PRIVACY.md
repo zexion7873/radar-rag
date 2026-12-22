@@ -24,6 +24,11 @@ The "Ask the radar" page is github-radar-ui's, and that site's own analytics are
   keys nothing is exported. **The public demo sets neither key**, so its visitors' questions and answers
   are not traced; the traces it exported until 2026-10-20 expire with the Langfuse plan's 30-day
   retention.
+- **Microsoft, only outside the container image.** ONNX Runtime, which computes the embeddings, sends
+  Microsoft usage telemetry by default in its official builds. The image, and so the public demo, turns
+  it off with `ORT_DISABLE_TELEMETRY=1`; a copy run any other way (`mvn spring-boot:run`, the bare jar)
+  sends it unless that variable is set. The public demo sent it until December 2026. ONNX Runtime is
+  handed token ids, never the question's text.
 
 ## What it stores
 

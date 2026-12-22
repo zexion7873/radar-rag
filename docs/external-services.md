@@ -12,7 +12,7 @@ radar-rag 會呼叫、部署在上面，或建置與發佈時要拉取的每一�
 | Langfuse Cloud | 每個請求的 OTLP trace；預設 JP 區，可用 `LANGFUSE_BASE_URL` 改 | 兩把 Langfuse key 都設定時；否則什麼都不送。公開 demo 不設定 |
 | Postgres + pgvector | 向量資料庫 | 一律需要：公開 demo 用 Neon，本機用 compose 的容器 |
 
-Embedding 由 ONNX 模型在程式內計算，不呼叫任何 embedding API。
+Embedding 由 ONNX 模型在程式內計算，不呼叫任何 embedding API。ONNX Runtime 官方版預設會把遙測送到微軟；映像檔以 `ORT_DISABLE_TELEMETRY=1` 關閉，直接用 `mvn` 或 jar 執行時要自己設這個變數。
 
 服務本身從不呼叫 github-radar-ui（`whyisthistrending.vercel.app`）。它是 `prod` profile 唯一允許的 CORS 來源，`GET /` 也會轉址到它的 `/ask` 頁。
 
