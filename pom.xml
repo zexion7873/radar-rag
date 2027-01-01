@@ -68,7 +68,7 @@
         <dependency>
             <groupId>ai.djl.huggingface</groupId>
             <artifactId>tokenizers</artifactId>
-            <version>0.41.0</version>
+            <version>0.42.0</version>
         </dependency>
 
         <!-- P2: Claude chat model for grounded /ask answers (needs ANTHROPIC_API_KEY). -->
@@ -98,14 +98,14 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>3.3.0</version>
+            <version>3.3.1</version>
         </dependency>
 
         <!-- Per-IP rate limit on the public prod endpoints (RateLimitFilter). -->
         <dependency>
             <groupId>com.bucket4j</groupId>
             <artifactId>bucket4j_jdk17-core</artifactId>
-            <version>8.23.0</version>
+            <version>8.24.0</version>
         </dependency>
 
         <dependency>
